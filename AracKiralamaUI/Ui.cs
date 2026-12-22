@@ -270,6 +270,8 @@ public static class Ui
         ["TahminiTutar"] = "Tahmini Tutar",
         ["BakimTarihi"] = "Tarih",
         ["TamamlandiMi"] = "Tamam",
+        ["Aciklama"] = "Açıklama",
+        ["Musteri"] = "Müşteri",
         ["AracDurumu"] = "Araç Durumu",
         ["TC_Kimlik"] = "TC Kimlik",
         ["EhliyetNo"] = "Ehliyet No",
@@ -295,6 +297,25 @@ public static class Ui
 
     public static void FormatGrid(DataGridView g)
     {
+        // Onay kutusu (bit) kolonlarını, renkli "✔ Evet / ✖ Hayır" metnini gösterebilen metin kolonlarına çevir.
+        for (int i = 0; i < g.Columns.Count; i++)
+        {
+            if (g.Columns[i] is not DataGridViewCheckBoxColumn chk || string.IsNullOrEmpty(chk.DataPropertyName)) continue;
+            var txt = new DataGridViewTextBoxColumn
+            {
+                Name = chk.Name,
+                DataPropertyName = chk.DataPropertyName,
+                HeaderText = chk.HeaderText,
+                ValueType = typeof(bool),
+                Visible = chk.Visible,
+                ReadOnly = true,
+                FillWeight = chk.FillWeight,
+                MinimumWidth = chk.MinimumWidth
+            };
+            g.Columns.RemoveAt(i);
+            g.Columns.Insert(i, txt);
+        }
+
         foreach (DataGridViewColumn col in g.Columns)
         {
             col.SortMode = DataGridViewColumnSortMode.NotSortable;

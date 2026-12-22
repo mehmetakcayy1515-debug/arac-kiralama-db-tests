@@ -4,20 +4,30 @@
 ![T-SQL](https://img.shields.io/badge/Language-T--SQL-4479A1)
 ![.NET](https://img.shields.io/badge/.NET-10%20%C2%B7%20WinForms-512BD4)
 ![Test](https://img.shields.io/badge/Test-Çakışma%20Kontrolü-2EA043)
-![Durum](https://img.shields.io/badge/Durum-Hazır-success)
+![Tutarlılık](https://img.shields.io/badge/Veritaban%C4%B1-Tutarl%C4%B1%20Veri-0EA5E9)
+![Durum](https://img.shields.io/badge/Durum-Haz%C4%B1r-success)
 
-`AracKiralama14DB` veritabanı üzerinde çalışan iki parçalı bir proje:
+`AracKiralama14DB` veritabanı üzerinde çalışan üç parçalı bir proje:
 
 1. **`AracKiralamaUI`** – Veritabanını görsel bir masaüstü programına dönüştüren C# WinForms uygulaması (Türkçe arayüz, sunuma hazır).
 2. **`SQLQuery1.sql`** – Aynı aracın aynı tarih aralığında iki kez kiraya verilmesini engelleyen `dbo.sp_KiralamaEkle` saklı yordamının doğru çalıştığını kanıtlayan T-SQL test betiği. Uygulamadaki **Çakışma Testi** sayfası bu betiğin görsel halidir.
+3. **`SQL_Duzeltmeler.sql`** – Veritabanındaki durum literali tutarsızlıklarını, çakışma mantığı hatalarını, sabit değerli raporu ve tutarsız veriyi tek betikle düzelten (idempotent) geçiş betiği.
 
-> **Kısa özet:** Test, mevcut bir `Aktif` kiralamayla birebir çakışan yeni bir kiralama oluşturmaya çalışır. Sistem bunu **Hata 50002** ile reddederse çakışma kontrolü doğru çalışıyor demektir.
+> **Kısa özet:** Test, mevcut bir `Aktif` kiralamayla birebir çakışan yeni bir kiralama oluşturmaya çalışır. Sistem bunu **Hata 50002** ile reddederse çakışma kontrolü doğru çalışıyor demektir. Veritabanı tutarlılık düzeltmeleri uygulandıktan sonra Adım 1 artık **boş sonuç** döner; çakışan aktif kayıt yoktur.
+
+---
+
+## 🎨 Arayüz Tasarım Görseli
+
+![Araç Kiralama Yönetim Sistemi – Güncel Arayüz](docs/arayuz-tasarimi.png)
+
+Sunum kapağı olarak kullanılabilecek 3840×2160 tasarım görseli: gerçek `AracKiralama14DB` verisiyle güncel **Araçlar** sayfası (13 Müsait · 2 Kirada) ve sağda **YENİ** olarak eklenen **Veritabanı Tutarlılığı** paneli (`SQL_Duzeltmeler.sql` özeti, Çakışma Testi sonucu ve 12 saklı yordam / 3 tetikleyici / 2 görünüm / 3 CHECK kısıtı). Kaynak HTML: [`docs/arayuz-tasarimi.html`](docs/arayuz-tasarimi.html)
 
 ---
 
 ## 📸 Ekran Görüntüleri
 
-Gerçek `AracKiralama14DB` verisiyle alınmıştır (1400×860).
+Gerçek `AracKiralama14DB` verisiyle alınmıştır (1400×800).
 
 | Genel Bakış | Kiralamalar |
 | --- | --- |
@@ -39,7 +49,7 @@ Gerçek `AracKiralama14DB` verisiyle alınmıştır (1400×860).
 
 ## 🖥️ Masaüstü Uygulaması (`AracKiralamaUI`)
 
-Veritabanındaki tabloları, görünümleri, saklı yordamları ve tetikleyicileri tek bir modern arayüzden kullanılabilir hale getirir. Uygulama **veritabanına şema veya veri müdahalesi yapmaz**; tüm işlemler mevcut saklı yordamlar ve parametreli sorgularla yürütülür.
+Veritabanındaki tabloları, görünümleri, saklı yordamları ve tetikleyicileri tek bir modern arayüzden kullanılabilir hale getirir. Uygulama **kendi başına şema oluşturmaz veya değiştirmez**; tüm işlemler saklı yordamlar ve parametreli sorgularla yürütülür. Şema ve veri tutarlılığı düzeltmeleri [`SQL_Duzeltmeler.sql`](SQL_Duzeltmeler.sql) betiğiyle bir kez uygulanır (bkz. *Veritabanı Tutarlılığı ve Yapılan Düzeltmeler*).
 
 ### Sayfalar
 
@@ -47,7 +57,7 @@ Veritabanındaki tabloları, görünümleri, saklı yordamları ve tetikleyicile
 | --- | --- | --- |
 | **📊 Genel Bakış** | KPI kartları (toplam/müsait araç, aktif kiralama, bekleyen rezervasyon, toplam ciro); filo durum panosu, operasyon radarı (ilk 8 risk), şube performansı, ödeme tipi özeti | `sp_KpiOzetGetir`, `vw_FiloDurumPanosu`, `vw_OperasyonRadar`, `vw_SubePerformans`, `vw_OdemeTipiOzeti` |
 | **🚗 Araçlar** | Plaka/durum arama (`sp_AracListele`), "Sadece müsait" filtresi, segment sekmeleri (Ekonomik / Orta / Lüks), özet görünümler (Fiyat, Şube, Performans, Durum Logları), **Bakıma Al / Bakımdan Çıkar** | `Araclar`, `AracMarkalari`, `AracModelleri`, `AracDurumLoglari`, `sp_AracListele`, `sp_AracBakimDurumuDegistir`, `vw_AracFiyatOzeti`, `vw_SubeAracOzeti`, `vw_AracPerformansOzeti` |
-| **📄 Kiralamalar** | Durum filtreleri (Tümü / Aktif / Tamamlandi), seçili kiralamayı **Tamamla**, **süre uzat**, çakışma kontrollü **Yeni Kiralama** formu (gün × ücret otomatik hesap) | `sp_KiralamaListele`, `sp_KiralamaEkle`, `sp_KiralamaUzati`, `sp_KiralamaTamamla`, `Kiralamalar`, `Araclar`, `Musteriler`, `Personel`, `Subeler` |
+| **📄 Kiralamalar** | Durum filtreleri (Tümü / Aktif / İptal / Tamamlandı – mevcut durumlardan otomatik), seçili kiralamayı **Tamamla**, **süre uzat**, çakışma kontrollü **Yeni Kiralama** formu (gün × ücret otomatik hesap) | `sp_KiralamaListele`, `sp_KiralamaEkle`, `sp_KiralamaUzati`, `sp_KiralamaTamamla`, `Kiralamalar`, `Araclar`, `Musteriler`, `Personel`, `Subeler` |
 | **📅 Rezervasyonlar** | Rezervasyon oluşturma (canlı tahmini tutar), **Kiralamaya Çevir**, **İptal Et** | `sp_RezervasyonOlustur`, `sp_RezervasyonListele`, `sp_RezervasyonuKiralamayaCevir`, `sp_RezervasyonIptalEt`, `Rezervasyonlar` |
 | **👥 Müşteriler** | Ad soyad / telefon / e-posta arama, ekleme, güncelleme (telefon + e-posta), silme | `sp_MusteriEkle`, `sp_MusteriGuncelle`, `sp_MusteriSil`, `Musteriler` |
 | **💳 Ödemeler** | Tahsilat kaydı (**Ödeme Al**), tüm ödemeler, ciro özeti, ödeme tipi özeti | `sp_OdemeAl`, `Odemeler`, `vw_CiroOzeti`, `vw_OdemeTipiOzeti` |
@@ -93,7 +103,7 @@ dotnet publish -c Release -r win-x64 --self-contained false
 - **C# WinForms · `net10.0-windows`** – Arayüz tamamen kod ile kurulur (tasarımcı dosyası yok), `Microsoft.Data.SqlClient` ile doğrudan SQL Server'a bağlanır.
 - **Koyu kenar çubuğu + kart tabanlı içerik** – Her sayfa `PageBase` sınıfından türer; başlık, açıklama, araç çubuğu, grid ve sağ form düzeni ortak bileşenlerle kurulur. `PageBase.Run(...)` sorguları çalıştırır, hataları yakalar ve durum çubuğunu günceller.
 - **Türkçe hata çevirisi** – SQL hataları kullanıcıya anlaşılır başlıklarla gösterilir: `547` → *Kısıt İhlali (Veritabanı Kuralı)*, `2627/2601` → *Tekrarlanan Kayıt*, `THROW 500xx` → saklı yordamın kendi mesajı.
-- **Veriye sadık görünüm** – Veritabanındaki durum değerleri (`Aktif`, `Tamamlandi`, `Müsait`, `Kirada`) olduğu gibi korunur; yalnızca renklendirme için normalize edilir. Tarihler `dd.MM.yyyy`, tutarlar `1.234,56 ₺` biçimindedir.
+- **Veriye sadık görünüm** – Veritabanındaki kanonik durum değerleri (`Aktif`, `Tamamlandı`, `İptal`, `Müsait`, `Kirada`, `Bakımda`, `Beklemede`, `Onaylandı`, `Kiralamaya Dönüştü`) olduğu gibi korunur; yalnızca renklendirme için normalize edilir. `bit` kolonları (ör. `TamamlandiMi`) yeşil **✔ Evet / ✖ Hayır** metni olarak gösterilir. Tarihler `dd.MM.yyyy`, tutarlar `1.234,56 ₺` biçimindedir.
 - **Ölçekleme** – Sabit piksel yerleşimi için süreç DPI'dan bağımsız çalışır (`ApplicationHighDpiMode=DpiUnaware`); Windows, %125 gibi ölçeklemelerde pencereyi kendisi büyütür. Pencere açılışta ekranın çalışma alanına sığdırılır.
 - **Güvenli işlemler** – Tüm parametreler `SqlParameter` ile geçirilir. Çakışma Testi Adım 3, `sp_KiralamaEkle`'yi istemci tarafında açılan bir işlem (`BeginTransaction`) içinde çağırır ve sonuç ne olursa olsun `Rollback` eder; yani yordam çakışmayı engellemese bile test kaydı veritabanında kalmaz.
 - **Komut dışı doğrulama** – Çakışma Testi başarı ölçütü `SqlException.Number == 50002`'dir; diğer hatalar "beklenmeyen hata" olarak raporlanır.
@@ -104,9 +114,12 @@ dotnet publish -c Release -r win-x64 --self-contained false
 arac-kiralama-db-tests/
 ├── README.md                     # Bu dosya
 ├── SQLQuery1.sql                 # Çakışma testi betiği (SSMS)
+├── SQL_Duzeltmeler.sql           # Veritabanı tutarlılık düzeltmeleri (idempotent geçiş betiği)
 ├── docs/
 │   ├── SUNUM.md                  # Slayt akışı ve sunum notları
-│   └── screenshots/              # Uygulama ekran görüntüleri
+│   ├── arayuz-tasarimi.png       # 3840×2160 tasarım görseli (güncel arayüz + Veritabanı Tutarlılığı paneli)
+│   ├── arayuz-tasarimi.html      # Tasarım görselinin HTML kaynağı
+│   └── screenshots/              # Uygulama ekran görüntüleri (1400×800)
 └── AracKiralamaUI/               # C# WinForms masaüstü uygulaması
     ├── AracKiralamaUI.csproj
     ├── Program.cs                # Giriş noktası
@@ -129,6 +142,79 @@ arac-kiralama-db-tests/
 
 ---
 
+## 🛠️ Veritabanı Tutarlılığı ve Yapılan Düzeltmeler (`SQL_Duzeltmeler.sql`)
+
+Önceki sürümde tespit edilen veritabanı kaynaklı sorunlar belgelemekle kalınmamış, [`SQL_Duzeltmeler.sql`](SQL_Duzeltmeler.sql) betiğiyle giderilmiş ve betik canlı `AracKiralama14DB` veritabanına uygulanmıştır. Betik **tekrar çalıştırılabilir (idempotent)** yazılmıştır; SSMS'te `AracKiralama14DB` seçiliyken F5 ile çalıştırılır.
+
+### 1. Kanonik durum değerleri ve kısıtlar
+
+| Tablo / Kolon | Kanonik değerler | Kısıt / Varsayılan |
+| --- | --- | --- |
+| `Kiralamalar.Durum` | `Aktif` · `Tamamlandı` · `İptal` | `CK_Kiralamalar_Durum` |
+| `Araclar.Durum` | `Müsait` · `Kirada` · `Bakımda` | `CK_Araclar_Durum` + `DF_Araclar_Durum = N'Müsait'` |
+| `Rezervasyonlar.Durum` | `Beklemede` · `Onaylandı` · `İptal` · `Kiralamaya Dönüştü` | `CK_Rezervasyonlar_Durum` |
+| `Odemeler.OdemeTipi` | `Nakit` · `KrediKarti` · `Havale` | mevcut kural korunur |
+| `Kiralamalar.OdemeTipi` | `Nakit` · `Kart` | mevcut kural korunur |
+
+Eski ASCII veriler (`Tamamlandi` → `Tamamlandı`, `Iptal` → `İptal`, `Musait` → `Müsait`, `Bakimda` → `Bakımda`) veri dönüşümüyle taşınmış, `AracDurumLoglari` geçmişi de aynı kanonik değerlere normalize edilmiştir.
+
+### 2. Çakışma kuralı (tüm yordamlarda ortak)
+
+- Tarih aralıkları **yarı açık** `[Baslangic, Bitis)` olarak karşılaştırılır: `@Bas < k.Bitis AND @Bit > k.Baslangic`. Böylece aynı gün iade edilen araç aynı gün yeniden kiralanabilir.
+- Yalnızca **aktif** kayıtlar engel sayılır: kiralamalarda `Durum = N'Aktif`, rezervasyonlarda `Durum IN (N'Beklemede', N'Onaylandı')`. Tamamlanmış/iptal kayıtlar geçmişte kaldığı için çakışma oluşturmaz.
+- Yeni kayıt oluştururken `BitisTarihi > BaslangicTarihi` zorunludur (aksi halde `50001` / `50020` / `50040`).
+- `sp_KiralamaOlustur` yeni isteğe bağlı `@RezervasyonID INT = NULL` parametresini alır; rezervasyon dönüştürülürken rezervasyonun kendisi çakışma kontrolünden hariç tutulur.
+
+### 3. Saklı yordamlar
+
+| Saklı yordam | Yapılan düzeltme |
+| --- | --- |
+| `sp_KiralamaEkle` | Araç varlığı (`50006`) ve `Bakımda` kontrolü (`50007`), aktif kiralama + aktif rezervasyon çakışması (`50002`), yeni kiralama için `KiralamaLog` kaydı |
+| `sp_KiralamaOlustur` | `Bakımda` literali düzeltildi, yalnızca aktif kayıtlar çakışma sayılır, dönüştürülen rezervasyon `@RezervasyonID` ile hariç tutulur |
+| `sp_KiralamaTamamla` | `N'Tamamlandı'` yazımı, zaten tamamlanmış (`50046`), iptal edilmiş (`50047`) ve başlangıçtan önce teslim (`50048`) kontrolleri; araç yalnızca başka aktif kiralama yoksa ve `Bakımda` değilse `Müsait` yapılır |
+| `sp_KiralamaUzati` | Sadece aktif kiralama uzatılabilir (`50064`); diğer aktif kiralamalarla (`50065`) ve aktif rezervasyonlarla (`50066`) çakışma kontrolü |
+| `sp_AracBakimDurumuDegistir` | Aktif kiralama kontrolü `ISNULL(Durum, N'Aktif') = N'Aktif` ile düzeltildi (`50061`); bakımdan çıkınca araç durumu aktif kiralamaya göre `Kirada`/`Müsait` yapılır |
+| `sp_BakimTamamla` | Kayıt yoksa `50071`; tamamlanan bakım tetikleyiciyle araç durumunu günceller |
+| `sp_RezervasyonOlustur` | Yalnızca aktif kiralama/rezervasyon çakışması, yarı açık aralık, `Bitis > Baslangic` (`50020`), yeni kayıt `N'Onaylandı'` |
+| `sp_RezervasyonIptalEt` | Sadece `Beklemede` / `Onaylandı` rezervasyonlar iptal edilebilir (`50033`) |
+| `sp_RezervasyonuKiralamayaCevir` | `sp_KiralamaOlustur`'a `@RezervasyonID` geçirilir; başarıda durum `N'Kiralamaya Dönüştü'` olur |
+| `sp_KpiOzetGetir` | `AktifKiralama` = kanonik `Aktif`; `BekleyenRezervasyon` = `Beklemede` + `Onaylandı`; `ToplamCiro` iptalleri dışlar |
+| `sp_Rapor_EnCokKiralayanMusteriler` | Sabit `68543` tutarı kaldırıldı; toplam harcama `Kiralamalar.ToplamTutar` üzerinden hesaplanır (iptaller hariç) |
+| `sp_Rapor_EnPahaliAraclar` | İptal kiralamalar sayılmaz; araç durumu kanonik değerlerle döner |
+
+### 4. Tetikleyiciler ve görünümler
+
+- `trg_Bakim_AfterInsert` – aktif kiralaması olan araç bakıma alınamaz (`50061`); aksi halde araç `N'Bakımda'` olur.
+- `trg_Bakim_AfterUpdate` – açık bakım kaydı ve aktif kiralama kalmadıysa araç `N'Müsait'` olur.
+- `trg_Kiralamalar_AfterInsert` – `Bakımda` araç kiralanamaz (`50007`); aktif kiralama aracı `Kirada` yapar.
+- `trg_Kiralamalar_DurumSenkron` ve `trg_Araclar_DurumLog` mevcut haliyle tutarlıdır; durum değişiklikleri `KiralamaLog` ve `AracDurumLoglari`'na yazılır.
+- `vw_SubeAracOzeti` – `N'Müsait'`, `N'Kirada'`, `N'Bakımda'` literalleriyle yeniden oluşturuldu.
+- `vw_SubePerformans` – `LEFT JOIN` nedeniyle kiralaması olmayan şubede `NULL` durumun aktif sayılması engellendi (`k.KiralamaID IS NOT NULL`).
+
+### 5. Veri temizliği (uygulanan)
+
+- `AracID = 1` (15 AB 123) için üst üste binen aktif kiralamalardan **#87 tek aktif kayıt** olarak bırakıldı; **#2** ve **#6** `İptal` yapıldı (tetikleyici `KiralamaLog`'a yazdı).
+- #2'ye bağlı **ödeme** (`Odemeler`) ve **ek hizmet** (`KiralamaEkHizmetleri`) kayıtları **#87**'ye taşındı; ödeme `3.000,00 ₺`, `KrediKarti`, `21.12.2026 10:00` olarak güncellendi.
+- Geçmiş tarihli **31 bakım kaydının tamamı** `TamamlandiMi = 1` yapıldı (açık bakım yok).
+- `AracDurumLoglari` geçmişi kanonik Türkçe değerlere normalize edildi; araç durumları aktif kiralamalarla eşitlendi (`15 AB 123` → `Kirada`, diğerleri `Müsait`).
+
+### 6. Güncel veri özeti (canlı veritabanı)
+
+| Tablo / Ölçüt | Değer |
+| --- | --- |
+| `Araclar` | 15 araç · **13 Müsait**, **2 Kirada** (15 AB 123, 06AUD604), 0 Bakımda |
+| `Kiralamalar` | 81 kayıt · **77 Tamamlandı** (75.980,00 ₺) · **2 Aktif** (#87 – 3.000,00 ₺, #89 – 17.400,00 ₺) · **2 İptal** |
+| `Rezervasyonlar` | 1 kayıt (#2 – `Kiralamaya Dönüştü`) |
+| `Odemeler` | 1 kayıt (#87 – 3.000,00 ₺ – `KrediKarti`) |
+| `BakimKayitlari` | 31 kayıt – tamamı tamamlandı |
+| KPI (`sp_KpiOzetGetir`) | Toplam Araç **15** · Müsait **13** · Aktif Kiralama **2** · Bekleyen Rezervasyon **0** · Toplam Ciro **96.380,00 ₺** |
+
+### 7. Doğrulama
+
+Düzeltmeler, her test bloğu sonunda `ROLLBACK` yapan otomatik testlerle doğrulanmıştır: aynı gün oluşturma (`50001` / `50020` / `50040`), aktif kiralama/rezervasyon çakışması (`50002`, `50022`, `50023`, `50043`, `50044`), bakımdaki aracın kiralanamaması (`50007`, `50042`), aktif kiralamalı aracın bakıma alınamaması (`50061`), tamamlanmış/iptal kiralamada durum korumaları (`50046`, `50047`, `50064`), teslim tarihi başlangıçtan önce olamaz (`50048`), süre uzatma çakışmaları (`50065`, `50066`), rezervasyon oluşturma → kiralamaya dönüştürme → süre uzatma → tamamlama ve bakım akışları uçtan uca başarılı olmuştur. Testler veride kalıcı değişiklik bırakmaz.
+
+---
+
 ## 🧪 SQL Çakışma Testi (`SQLQuery1.sql`)
 
 ### 📌 Amaç
@@ -139,7 +225,7 @@ Araç kiralama sistemlerinde en kritik iş kuralı, aynı aracın çakışan tar
 
 | # | Adım | Ne Kontrol Edilir? | Beklenen Sonuç |
 | :-: | --- | --- | --- |
-| 1 | **Bütünlük Kontrolü** | Aynı araçta birden fazla `Aktif` kiralama var mı? | Boş sonuç kümesi |
+| 1 | **Bütünlük Kontrolü** | Aynı araçta birden fazla `Aktif` kiralama var mı? | Boş sonuç kümesi (0 satır) |
 | 2 | **Referans Kaydı** | Testte kullanılacak en güncel `Aktif` kiralama ve tarih aralığı | Tek satırlık kayıt |
 | 3 | **Çakışma Testi** | Aynı araç + aynı tarih aralığı + farklı müşteri ile `sp_KiralamaEkle` çağrısı | **Hata 50002** – kiralama reddedilir |
 
@@ -166,14 +252,14 @@ BAŞARILI! Engellenen Hata Kodu: 50002 | Mesaj: Bu araç seçilen tarih aralığ
 (0 rows affected)
 ```
 
-**Results (Adım 2):**
+**Results (Adım 2) – mevcut veriyle örnek:**
 
 | KiralamaID | AracID | MusteriID | BaslangicTarihi | BitisTarihi | Durum |
 | :-: | :-: | :-: | --- | --- | :-: |
-| 87 | 1 | 7 | 2026-12-21 | 2026-12-23 | Aktif |
+| 89 | 11 | 8 | 2026-12-22 | 2026-12-25 | Aktif |
 
 > ❌ `BAŞARISIZ: Çakışan kiralama engellenmedi!` mesajı görülürse çakışma kontrolü çalışmıyor demektir.
-> ℹ️ Adım 1'de mevcut veride çakışan aktif kayıt bulunduğu için uyarı satırı görülebilir (aşağıdaki *Bilinen veritabanı davranışları* bölümüne bakın); bu durum Adım 3'ün sonucunu değiştirmez.
+> ℹ️ Adım 2, `Durum = N'Aktif'` ve `KiralamaID DESC` sırasına göre en güncel aktif kaydı seçer; veri değiştikçe ID/tarih değişebilir. Adım 1 artık her zaman boş döner (çakışan aktif kayıt yoktur).
 
 ### 🧠 Nasıl Çalışır?
 
@@ -190,24 +276,9 @@ BAŞARILI! Engellenen Hata Kodu: 50002 | Mesaj: Bu araç seçilen tarih aralığ
 
 ---
 
-## ⚠️ Bilinen Veritabanı Davranışları
-
-Aşağıdaki durumlar **mevcut veritabanı nesnelerinden ve veriden** kaynaklanır. Uygulama veritabanına müdahale etmez; bu durumlarda saklı yordamın döndürdüğü hatayı veya görünümün döndürdüğü değeri olduğu gibi gösterir. Sunumda "sistemin dürüst aynası" olarak anlatılabilir.
-
-| # | Nesne | Gözlem | Kullanıcıya etkisi |
-| :-: | --- | --- | --- |
-| 1 | `sp_KiralamaTamamla` | `Durum = N'Tamamlandı'` (Türkçe **ı**) yazar; ancak `CK__Kiralamal__Durum__71D1E811` kısıtı `'Aktif'`, `'Tamamlandi'`, `'Iptal'` (ASCII **i**) değerlerine izin verir. `Turkish_CI_AS` collation'da bu iki literal eşleşmediği için güncelleme **547 kısıt ihlali** ile düşer. Ayrıca `IF @Durum = N'Tamamlandı'` kontrolü `'Tamamlandi'` kayıtlarıyla hiç eşleşmez; 50046 "zaten tamamlanmış" hatası hiç tetiklenmez. | **Kiralamalar → Tamamla** "Kısıt İhlali (Veritabanı Kuralı)" mesajı verir. Düzeltme: SP içindeki `N'Tamamlandı'` literalini `N'Tamamlandi'` yapmak (2 yerde) veya kısıtı veriyle uyumlu hale getirmek. |
-| 2 | `sp_AracBakimDurumuDegistir` | Aktif kiralama kontrolü `ISNULL(Durum, N'Aktif') NOT IN (N'Tamamlandı', N'İptal')` şeklindedir; `'Tamamlandi'` kayıtları bu listede olmadığı için **aktif sayılır**. Kiralama geçmişi olan her araçta 50061 *"Aktif kiralaması olan araç bakıma alınamaz."* hatası oluşur. Ayrıca araç durumunu `N'Bakımda'` (Türkçe **ı**) olarak yazar; `trg_Bakim_AfterInsert`, `trg_Bakim_AfterUpdate` ve `vw_SubeAracOzeti` ASCII `'Bakimda'` beklerken `vw_OperasyonRadar` ve `sp_KiralamaOlustur` Türkçe `N'Bakımda'` bekler. | **Araçlar → Bakıma Al** çoğu araçta 50061 verir; `BakimKayitlari` tetikleyicisiyle araç durumu ASCII `'Bakimda'` olarak yazılır. Düzeltme: literal ve durum değerlerinin tek bir yazımda birleştirilmesi (`Tamamlandi`, `Iptal`, `Bakimda`). |
-| 3 | `sp_KiralamaOlustur` · `sp_RezervasyonuKiralamayaCevir` | `@Durum = N'Bakımda'` kontrolü tetikleyicinin yazdığı ASCII `'Bakimda'` değeriyle eşleşmez (50042 tetiklenmez). Aktif kiralama kontrolü `'Tamamlandi'` kayıtlarını dışlamadığı için (50043) ve rezervasyon çakışması kontrolü dönüştürülen rezervasyonun kendisini de kapsadığı için (50044), **Kiralamaya Çevir** rezervasyon kiralamaya dönüştürülemeden hata verir. | **Rezervasyonlar → Kiralamaya Çevir** her zaman hata döndürür. Düzeltme: `N'Tamamlandi'`, `N'Iptal'` literalleri ve dönüştürülen `@RezervasyonID`'nin çakışma kontrolünden hariç tutulması. |
-| 4 | `sp_RezervasyonOlustur` | Mevcut kiralama çakışması kontrolü `Durum` filtresi içermez ve tarih aralığı kapsayıcıdır (`<=` / `>=`); aynı araca ait geçmiş bir kiralamayla bir gün bile örtüşen yeni rezervasyon 50023 *"Seçilen tarih aralığında araç zaten kirada."* ile reddedilir. Ayrıca oluşturduğu kayıt `Durum = N'Onaylandı'` iken `sp_KpiOzetGetir` yalnızca `N'Beklemede` olanları bekleyen rezervasyon sayar. | **Rezervasyonlar → Rezervasyon Oluştur** geçmiş kiralamayla örtüşen tarihlerde 50023 verir. |
-| 5 | `sp_KpiOzetGetir` · `vw_SubePerformans` | Aynı literal sorunu: `NOT IN (N'Tamamlandı', N'İptal')` ve `= N'Tamamlandı'` ifadeleri `'Tamamlandi'` verisiyle eşleşmez. Bu yüzden "Aktif Kiralama" tüm kayıtları sayar (**80**), "Tamamlanan Ciro" ise **0,00** görünür (gerçek aktif kiralama sayısı 3, tamamlanmış kayıt sayısı 77). | **Genel Bakış** ve **Raporlar → Şube Performansı** görünümün döndürdüğü değeri gösterir. |
-| 6 | Mevcut veri (`Kiralamalar`) | `AracID = 1` (15 AB 123) aracı için üç adet `Aktif` kayıt üst üste binmektedir: #2 (20.12.2026 → 23.12.2026), #6 ve #87 (21.12.2026 → 23.12.2026). | **Çakışma Testi Adım 1** "1 araçta çakışan aktif kiralama var" uyarısı verir; Adım 3 yine de 50002 ile **BAŞARILI** olur. |
-
----
-
 ## 📽️ Sunum
 
-Sunumda kullanılabilecek slayt akışı, konuşmacı notları ve canlı demo adımları için [`docs/SUNUM.md`](docs/SUNUM.md) dosyasına bakın.
+Sunumda kullanılabilecek slayt akışı, konuşmacı notları ve canlı demo adımları için [`docs/SUNUM.md`](docs/SUNUM.md) dosyasına bakın. Kapak görseli için [`docs/arayuz-tasarimi.png`](docs/arayuz-tasarimi.png) kullanılabilir.
 
 ---
 
@@ -215,4 +286,4 @@ Sunumda kullanılabilecek slayt akışı, konuşmacı notları ve canlı demo ad
 
 - `SQLQuery1.sql` **salt okunur** davranır: yalnızca `SELECT` ve `TRY/CATCH` içinde bir `EXEC` çağrısı içerir.
 - Adım 3'teki `PRINT` çıktısı, testin sonucunu tek bakışta gösterir.
-- Masaüstü uygulaması yalnızca `AracKiralamaUI/` klasöründedir; veritabanı nesneleri bu depo tarafından oluşturulmaz veya değiştirilmez, `AracKiralama14DB` veritabanının kurulu olması gerekir.
+- `SQL_Duzeltmeler.sql` veritabanı nesnelerini (kısıt, yordam, tetikleyici, görünüm) ve tutarsız veriyi düzelten **tek seferlik geçiş betiğidir**; idempotent olduğu için güvenle tekrar çalıştırılabilir. Masaüstü uygulaması şema oluşturmaz/değiştirmez; `AracKiralama14DB` veritabanının kurulu olması ve bu betiğin uygulanmış olması gerekir.

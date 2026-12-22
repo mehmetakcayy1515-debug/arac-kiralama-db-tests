@@ -168,9 +168,9 @@ public class RezervasyonlarPage : PageBase
             Ui.Warn(this, "Lütfen müşteri, araç ve şube alanlarını doldurun.");
             return;
         }
-        if (_dtpBit.Value.Date < _dtpBas.Value.Date)
+        if (_dtpBit.Value.Date <= _dtpBas.Value.Date)
         {
-            Ui.Warn(this, "Bitiş tarihi başlangıç tarihinden küçük olamaz.");
+            Ui.Warn(this, "Bitiş tarihi başlangıç tarihinden sonra olmalıdır.");
             return;
         }
 
