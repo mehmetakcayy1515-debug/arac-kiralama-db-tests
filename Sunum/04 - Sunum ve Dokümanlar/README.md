@@ -7,12 +7,13 @@
 ![Tutarlılık](https://img.shields.io/badge/Veritaban%C4%B1-Tutarl%C4%B1%20Veri-0EA5E9)
 ![Durum](https://img.shields.io/badge/Durum-Haz%C4%B1r-success)
 
-`AracKiralama14DB` veritabanı üzerinde çalışan dört parçalı bir proje:
+`AracKiralama14DB` veritabanı üzerinde çalışan beş parçalı bir proje:
 
 1. **`AracKiralamaUI`** – Veritabanını görsel bir masaüstü programına dönüştüren C# WinForms uygulaması (Türkçe arayüz, sunuma hazır).
 2. **`SQLQuery1.sql`** – Aynı aracın aynı tarih aralığında iki kez kiraya verilmesini engelleyen `dbo.sp_KiralamaEkle` saklı yordamının doğru çalıştığını kanıtlayan T-SQL test betiği. Uygulamadaki **Çakışma Testi** sayfası bu betiğin görsel halidir.
 3. **`SQL_Duzeltmeler.sql`** – Veritabanındaki durum literali tutarsızlıklarını, çakışma mantığı hatalarını, sabit değerli raporu ve tutarsız veriyi tek betikle düzelten (idempotent) geçiş betiği.
 4. **`SQL_Veritabani_Semasi.sql`** – Canlı `AracKiralama14DB` veritabanından üretilen tam şema ve nesneler betiği: 17 tablo, kısıtlar, 8 index, 18 görünüm, 22 saklı yordam ve 5 tetikleyici. Yeniden çalıştırılabilir; mevcut tabloları/verileri silmez, yordam/görünüm/tetikleyicileri `CREATE OR ALTER` ile günceller.
+5. **`AracKiralamaTasarim`** – Kapak/sunum görselini **tamamen C# WinForms ve GDI+ ile çizen** masaüstü aracı (HTML/CSS yok). Canlı `AracKiralama14DB` verisini okur, önizleme penceresi açar ve 3840×2160 PNG üretir.
 
 > **Kısa özet:** Test, mevcut bir `Aktif` kiralamayla birebir çakışan yeni bir kiralama oluşturmaya çalışır. Sistem bunu **Hata 50002** ile reddederse çakışma kontrolü doğru çalışıyor demektir. Veritabanı tutarlılık düzeltmeleri uygulandıktan sonra Adım 1 artık **boş sonuç** döner; çakışan aktif kayıt yoktur.
 
@@ -22,7 +23,9 @@
 
 ![Araç Kiralama Yönetim Sistemi – Güncel Arayüz](docs/arayuz-tasarimi.png)
 
-Sunum kapağı olarak kullanılabilecek 3840×2160 tasarım görseli: gerçek `AracKiralama14DB` verisiyle güncel **Araçlar** sayfası (13 Müsait · 2 Kirada) ve sağda **YENİ** olarak eklenen **Veritabanı Tutarlılığı** paneli (`SQL_Duzeltmeler.sql` özeti, Çakışma Testi sonucu ve 12 saklı yordam / 3 tetikleyici / 2 görünüm / 3 CHECK kısıtı). Kaynak HTML: [`docs/arayuz-tasarimi.html`](docs/arayuz-tasarimi.html)
+Sunum kapağı olarak kullanılabilecek 3840×2160 tasarım görseli: gerçek `AracKiralama14DB` verisiyle güncel **Araçlar** sayfası (13 Müsait · 2 Kirada) ve sağda **YENİ** olarak eklenen **Veritabanı Tutarlılığı** paneli (`SQL_Duzeltmeler.sql` özeti, Çakışma Testi sonucu ve 12 saklı yordam / 3 tetikleyici / 2 görünüm / 3 CHECK kısıtı).
+
+Görsel, tarayıcıda HTML/CSS ile değil, **C# WinForms (GDI+) projesi [`AracKiralamaTasarim`](AracKiralamaTasarim/) ile** çizilir: tüm şekiller, gradyanlar, gölgeler, vektör ikonlar, yazı tipleri ve tablo satırları `System.Drawing` çağrılarıyla üretilir; araç listesi ve özet sayılar canlı veritabanından okunur. Ayrıntılar için *Görsel Tasarım Üreticisi* bölümüne bakın.
 
 ---
 
@@ -120,28 +123,56 @@ arac-kiralama-db-tests/
 ├── Sunum/                        # Sunuma hazır tek klasör (görsel + tüm SQL kodları + ekran görüntüleri + uygulama + dokümanlar)
 ├── docs/
 │   ├── SUNUM.md                  # Slayt akışı ve sunum notları
-│   ├── arayuz-tasarimi.png       # 3840×2160 tasarım görseli (güncel arayüz + Veritabanı Tutarlılığı paneli)
-│   ├── arayuz-tasarimi.html      # Tasarım görselinin HTML kaynağı
+│   ├── arayuz-tasarimi.png       # 3840×2160 tasarım görseli (AracKiralamaTasarim ile üretildi)
 │   └── screenshots/              # Uygulama ekran görüntüleri (1400×800)
-└── AracKiralamaUI/               # C# WinForms masaüstü uygulaması
-    ├── AracKiralamaUI.csproj
-    ├── Program.cs                # Giriş noktası
-    ├── MainForm.cs               # Kenar çubuğu, üst çubuk, durum çubuğu, sayfa yönlendirme
-    ├── Theme.cs                  # Renk ve yazı tipi paleti
-    ├── Ui.cs                     # Ortak kontroller (buton, kart, grid, combo, alanlar)
-    ├── Db.cs                     # SQL Server erişim katmanı (Query / Sp / Exec / ExecSql)
-    ├── PageBase.cs               # Sayfa tabanı ve düzen yardımcıları
-    └── Pages/
-        ├── DashboardPage.cs      # Genel Bakış
-        ├── AraclarPage.cs        # Araçlar
-        ├── KiralamalarPage.cs    # Kiralamalar
-        ├── RezervasyonlarPage.cs # Rezervasyonlar
-        ├── MusterilerPage.cs     # Müşteriler
-        ├── OdemelerPage.cs       # Ödemeler
-        ├── BakimPage.cs          # Bakım
-        ├── RaporlarPage.cs       # Raporlar
-        └── CakismaTestiPage.cs   # Çakışma Testi
+├── AracKiralamaUI/               # C# WinForms masaüstü uygulaması
+│   ├── AracKiralamaUI.csproj
+│   ├── Program.cs                # Giriş noktası
+│   ├── MainForm.cs               # Kenar çubuğu, üst çubuk, durum çubuğu, sayfa yönlendirme
+│   ├── Theme.cs                  # Renk ve yazı tipi paleti
+│   ├── Ui.cs                     # Ortak kontroller (buton, kart, grid, combo, alanlar)
+│   ├── Db.cs                     # SQL Server erişim katmanı (Query / Sp / Exec / ExecSql)
+│   ├── PageBase.cs               # Sayfa tabanı ve düzen yardımcıları
+│   └── Pages/
+│       ├── DashboardPage.cs      # Genel Bakış
+│       ├── AraclarPage.cs        # Araçlar
+│       ├── KiralamalarPage.cs    # Kiralamalar
+│       ├── RezervasyonlarPage.cs # Rezervasyonlar
+│       ├── MusterilerPage.cs     # Müşteriler
+│       ├── OdemelerPage.cs       # Ödemeler
+│       ├── BakimPage.cs          # Bakım
+│       ├── RaporlarPage.cs       # Raporlar
+│       └── CakismaTestiPage.cs   # Çakışma Testi
+└── AracKiralamaTasarim/          # C# WinForms (GDI+) görsel tasarım üreticisi
+    ├── AracKiralamaTasarim.sln
+    ├── AracKiralamaTasarim.csproj
+    ├── Program.cs                # Önizleme penceresi / --export ile PNG üretimi
+    ├── PosterData.cs             # Canlı DB sorguları + gömülü yedek anlık görüntü
+    ├── PosterRenderer.cs         # 1920×1080 tuvalin GDI+ ile çizimi
+    ├── Draw.cs                   # Yuvarlatılmış şekil, gradyan, gölge, ikon yardımcıları
+    └── TasarimForm.cs            # Önizleme, "PNG Kaydet", "Veritabanından Yenile"
 ```
+
+---
+
+## 🖼️ Görsel Tasarım Üreticisi (`AracKiralamaTasarim`)
+
+`docs/arayuz-tasarimi.png` görseli HTML/CSS ile değil, Visual Studio'da açılabilen **C# WinForms** projesiyle üretilir. Proje `System.Drawing` (GDI+) kullanır; harici tarayıcı, HTML motoru veya resim şablonu yoktur:
+
+- **`PosterRenderer.cs`** – 1920×1080 mantıksal tuvali çizer: koyu gradyan arka plan, 64 px ızgara, başlık ve rozet, gerçek verilerle **Araçlar** sayfasının pencere görünümü (kenar çubuğu, araç çubuğu, segment hapları, 15 satırlık filo tablosu, durum çubuğu), sağda **YENİ — Veritabanı Tutarlılığı** paneli ve alt bilgi şeridi. 2× ölçekle 3840×2160 PNG üretir.
+- **`Draw.cs`** – Yuvarlatılmış dikdörtgen, doğrusal/radyal gradyan, yumuşak gölge, harf aralıklı metin, zengin metin sarma ve araç/panolar/takvim/kalkan gibi **vektör ikonlar** (emoji yerine çizgi ikonlar).
+- **`PosterData.cs`** – Verileri canlı `AracKiralama14DB` veritabanından okur (`Araclar` + `AracModelleri` + `AracMarkalari`, `Kiralamalar`, `Rezervasyonlar`, `sp_KpiOzetGetir`). Veritabanına ulaşılamazsa aynı verinin gömülü anlık görüntüsünü kullanır. Bağlantı dizesi `ARAC_CONNSTR` ile değiştirilebilir.
+- **`TasarimForm.cs`** – Açılan pencerede 1920×1080 önizleme gösterir; **PNG Kaydet** (Ctrl+S) 3840×2160 kaydeder, **Veritabanından Yenile** verileri yeniden okur.
+
+### Çalıştırma
+
+```powershell
+cd AracKiralamaTasarim
+dotnet run                                   # önizleme penceresi (PNG Kaydet / Yenile)
+dotnet run -- --export ..\docs\arayuz-tasarimi.png --scale 2   # doğrudan 3840×2160 PNG
+```
+
+Sunum klasöründeki `05 - Uygulama\GorselTasarim\TasarimiUret.bat` aynı programı çalıştırarak kök dizindeki `01 - Görsel Tasarım.png` dosyasını günceller; `TasarimOnizle.bat` önizleme penceresini açar.
 
 ---
 
@@ -285,11 +316,11 @@ Sunumda hocaya göstermek için tüm parçaları tek klasörde toplayan paket (m
 
 | Klasör / Dosya | İçerik |
 | --- | --- |
-| `01 - Görsel Tasarım.png` (+ HTML kaynağı) | 3840×2160 arayüz tasarım görseli |
+| `01 - Görsel Tasarım.png` | 3840×2160 arayüz tasarım görseli — `AracKiralamaTasarim` C# WinForms (GDI+) projesiyle üretildi |
 | `02 - SQL Kodları/` | `00 - TÜM SQL KODLARI.sql` (şema + düzeltmeler + test, tek dosya), `01 - Veritabanı Şeması ve Nesneler.sql`, `02 - SQL_Düzeltmeler.sql`, `03 - SQLQuery1 - Çakışma Testi.sql` |
 | `03 - Ekran Görüntüleri/` | Uygulamanın 9 sayfasının ekran görüntüsü |
 | `04 - Sunum ve Dokümanlar/` | `SUNUM.md`, `README.md` |
-| `05 - Uygulama/` | `Calistir.bat`, çalışan program (`Calisan_Program/`) ve C# kaynak kodları (`AracKiralamaUI_Kaynak/`) |
+| `05 - Uygulama/` | `Calistir.bat`, çalışan program (`Calisan_Program/`), C# kaynak kodları (`AracKiralamaUI_Kaynak/`) ve görsel üretici (`GorselTasarim/`: `TasarimiUret.bat`, `TasarimOnizle.bat`, çalışan program + C# kaynakları) |
 | `OKUBENI.txt` | Hocaya gösterirken izlenecek sıra ve güncel veritabanı özeti |
 
 `00 - TÜM SQL KODLARI.sql` canlı veritabanında test edilmiştir: **0 hata**, veri değişmez, beklenen çıktı `BAŞARILI! Engellenen Hata Kodu: 50002 ...` olur.

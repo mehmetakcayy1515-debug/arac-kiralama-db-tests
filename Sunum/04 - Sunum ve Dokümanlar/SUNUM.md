@@ -1,6 +1,6 @@
 # 📽️ Sunum Notları – Araç Kiralama Çakışma Testi & Masaüstü Uygulaması
 
-Bu dosya, `AracKiralamaUI` masaüstü uygulamasını, `SQLQuery1.sql` çakışma testi betiğini ve `SQL_Duzeltmeler.sql` veritabanı tutarlılık düzeltmelerini bir sunumda/ödev tesliminde anlatmak için hazırlanmış slayt akışı ve konuşmacı notlarını içerir. Ekran görüntüleri `docs/screenshots/` klasöründe, kapak tasarım görseli `docs/arayuz-tasarimi.png` dosyasındadır.
+Bu dosya, `AracKiralamaUI` masaüstü uygulamasını, `SQLQuery1.sql` çakışma testi betiğini ve `SQL_Duzeltmeler.sql` veritabanı tutarlılık düzeltmelerini bir sunumda/ödev tesliminde anlatmak için hazırlanmış slayt akışı ve konuşmacı notlarını içerir. Ekran görüntüleri `docs/screenshots/` klasöründe, kapak tasarım görseli `docs/arayuz-tasarimi.png` dosyasındadır; bu görsel HTML değil, `AracKiralamaTasarim` adlı C# WinForms (GDI+) projesiyle canlı veritabanı verisinden çizilerek üretilir.
 
 ---
 
@@ -9,7 +9,7 @@ Bu dosya, `AracKiralamaUI` masaüstü uygulamasını, `SQLQuery1.sql` çakışma
 ### Slayt 1 – Kapak
 **Başlık:** Araç Kiralama Veritabanı – Çakışma Kontrolü, Veritabanı Tutarlılığı ve Görsel Yönetim Sistemi
 **Alt başlık:** `AracKiralama14DB` · T-SQL · C# WinForms (.NET 10) · SQL Server
-**Görsel:** `docs/arayuz-tasarimi.png` (3840×2160) — güncel Araçlar sayfası + sağda **YENİ** Veritabanı Tutarlılığı paneli (12 saklı yordam, 3 tetikleyici, 2 görünüm, 3 CHECK kısıtı).
+**Görsel:** `docs/arayuz-tasarimi.png` (3840×2160) — güncel Araçlar sayfası + sağda **YENİ** Veritabanı Tutarlılığı paneli (12 saklı yordam, 3 tetikleyici, 2 görünüm, 3 CHECK kısıtı). Görsel, `AracKiralamaTasarim` C# WinForms (GDI+) projesiyle canlı `AracKiralama14DB` verisinden çizilerek üretilmiştir.
 **Konuşmacı notu:** "Bu çalışmada araç kiralama veritabanımızı hem görsel bir masaüstü programına dönüştürdük hem de çakışma kontrolünü test ettik. Ayrıca veritabanındaki durum literali tutarsızlıklarını, çakışma mantığı hatalarını ve tutarsız veriyi tek bir betikle düzelttik."
 
 ### Slayt 2 – Problem
@@ -77,6 +77,7 @@ Bu dosya, `AracKiralamaUI` masaüstü uygulamasını, `SQLQuery1.sql` çakışma
 - **WinForms · `net10.0-windows`:** Tüm arayüz kod ile kurulur; `Microsoft.Data.SqlClient` 7.1.2; sabit piksel yerleşimi için `DpiUnaware` + Windows ölçeklemesi.
 - **Hata yönetimi:** SQL 547 → *Kısıt İhlali (Veritabanı Kuralı)*, 2627/2601 → *Tekrarlanan Kayıt*, `THROW 500xx` → yordamın mesajı.
 - **Güvenlik:** Parametreli komutlar; çakışma testi `BeginTransaction` + `finally { Rollback }`; başarı ölçütü `SqlException.Number == 50002`.
+- **Görsel üretici (`AracKiralamaTasarim`):** Kapak görselini çizen ayrı bir C# WinForms (GDI+) projesi; `PosterRenderer.cs` 1920×1080 tuvali çizer, `Draw.cs` şekil/gradyan/gölge/vektör ikon yardımcılarını sağlar, `PosterData.cs` verileri canlı DB'den okur. `TasarimForm.cs` önizleme + **PNG Kaydet** sunar; `--export` ile 3840×2160 PNG üretir. HTML/CSS kullanılmaz.
 - **Test:** `SQLQuery1.sql`'de `TRY / CATCH` + `ERROR_NUMBER()` + `PRINT`; uygulamada aynı adımların görsel konsolu. Düzeltmeler ayrıca rollback'li otomatik testlerle doğrulandı.
 
 ### Slayt 10 – Veritabanı Tutarlılığı: Yapılan Düzeltmeler
@@ -92,7 +93,7 @@ Bu dosya, `AracKiralamaUI` masaüstü uygulamasını, `SQLQuery1.sql` çakışma
 - İş kuralı veritabanı katmanında (`sp_KiralamaEkle`) garanti altında; test tekrarlanabilir ve veri değiştirmez.
 - Veritabanı gerçek bir masaüstü uygulamasına dönüştü: 9 sayfa, 20+ nesne, Türkçe ve sunuma hazır arayüz.
 - Tutarlılık düzeltmeleri tek dosyada (`SQL_Duzeltmeler.sql`): 12 saklı yordam, 3 tetikleyici, 2 görünüm, 3 CHECK kısıtı ve temiz veri.
-- Sunum kapağı için güncel tasarım görseli (`docs/arayuz-tasarimi.png`) — sağdaki **YENİ** Veritabanı Tutarlılığı paneliyle.
+- Sunum kapağı için güncel tasarım görseli (`docs/arayuz-tasarimi.png`) — sağdaki **YENİ** Veritabanı Tutarlılığı paneliyle; görsel C# WinForms (GDI+) projesi `AracKiralamaTasarim` ile canlı veriden çizildi.
 
 ---
 

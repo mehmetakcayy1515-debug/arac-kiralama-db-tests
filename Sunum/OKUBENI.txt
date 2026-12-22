@@ -9,7 +9,9 @@ HOCAYA GÖSTERİRKEN SIRASI
 1) "01 - Görsel Tasarım.png"
    Çift tıklayın: güncel arayüz tasarımı (3840x2160). Araçlar sayfası
    (13 Müsait · 2 Kirada) ve sağda "YENİ – Veritabanı Tutarlılığı" paneli.
-   HTML kaynağı: "01 - Görsel Tasarım (HTML kaynağı).html" (tarayıcıda açılır).
+   Görsel, C# WinForms (GDI+) projesi "AracKiralamaTasarim" ile canlı
+   veritabanından çizilerek üretilmiştir; HTML değildir. Yeniden üretmek için:
+   "05 - Uygulama\GorselTasarim\TasarimiUret.bat"
 
 2) "02 - SQL Kodları" klasörü
    - 00 - TÜM SQL KODLARI.sql  -> HER ŞEY TEK DOSYADA (önerilen)
@@ -22,7 +24,7 @@ HOCAYA GÖSTERİRKEN SIRASI
          BAŞARILI! Engellenen Hata Kodu: 50002 | Mesaj: Bu araç seçilen tarih
          aralığında zaten kirada veya rezerve.
    - 01 - Veritabanı Şeması ve Nesneler.sql -> sadece şema ve nesneler
-   - 02 - SQL_Düzeltmeler.sql               -> sadece düzeltme betiği
+   - 02 - SQL_Duzeltmeler.sql               -> sadece düzeltme betiği
    - 03 - SQLQuery1 - Çakışma Testi.sql     -> sadece çakışma testi
 
 3) "03 - Ekran Görüntüleri" klasörü
@@ -33,6 +35,10 @@ HOCAYA GÖSTERİRKEN SIRASI
      (SQL Server'da AracKiralama14DB ve .NET 10 gerekir.)
    - Calisan_Program -> hazır çalışan program (AracKiralamaUI.exe).
    - AracKiralamaUI_Kaynak -> C# WinForms kaynak kodları.
+   - GorselTasarim -> C# WinForms (GDI+) görsel tasarım üreticisi:
+       TasarimOnizle.bat -> önizleme penceresi (PNG Kaydet / Yenile)
+       TasarimiUret.bat  -> "01 - Görsel Tasarım.png" dosyasını yeniden üretir
+       GorselTasarim_Kaynak -> AracKiralamaTasarim kaynak kodları (Visual Studio)
 
 5) "04 - Sunum ve Dokümanlar" klasörü
    - SUNUM.md  : slayt akışı, konuşmacı notları, olası sorular
