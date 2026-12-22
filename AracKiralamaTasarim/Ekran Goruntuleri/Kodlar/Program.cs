@@ -1,0 +1,88 @@
+using System.Drawing.Imaging;
+using System.Globalization;
+
+namespace AracKiralamaTasarim;
+
+/// <summary>
+/// Giriş noktası.
+///   AracKiralamaTasarim.exe                          → önizleme penceresini açar
+///   AracKiralamaTasarim.exe --export dosya.png       → PNG üretir (varsayılan 3840×2160)
+///   AracKiralamaTasarim.exe --export dosya.png --scale 2
+/// </summary>
+internal static class Program
+{
+    [STAThread]
+    private static int Main(string[] args)
+    {
+        string exportPath = null;
+        float scale = 2f;
+        bool help = false;
+
+        for (int i = 0; i < args.Length; i++)
+        {
+            string a = args[i];
+            if (a.Equals("--export", StringComparison.OrdinalIgnoreCase) || a.Equals("-e", StringComparison.OrdinalIgnoreCase))
+            {
+                if (i + 1 < args.Length) exportPath = args[++i];
+            }
+            else if (a.Equals("--scale", StringComparison.OrdinalIgnoreCase) && i + 1 < args.Length)
+            {
+                if (float.TryParse(args[++i], NumberStyles.Float, CultureInfo.InvariantCulture, out float s))
+                    scale = Math.Clamp(s, 0.5f, 4f);
+            }
+            else if (a is "--help" or "-h" or "/?")
+            {
+                help = true;
+            }
+            else if (exportPath == null && a.EndsWith(".png", StringComparison.OrdinalIgnoreCase))
+            {
+                exportPath = a;
+            }
+        }
+
+        if (exportPath != null)
+        {
+            try
+            {
+                var data = PosterData.Load();
+                using var bmp = PosterRenderer.Render(data, scale);
+                string full = Path.GetFullPath(exportPath);
+                string dir = Path.GetDirectoryName(full);
+                if (!string.IsNullOrEmpty(dir)) Directory.CreateDirectory(dir);
+                bmp.Save(full, ImageFormat.Png);
+                return 0;
+            }
+            catch (Exception ex)
+            {
+                try
+                {
+                    File.WriteAllText(Path.ChangeExtension(Path.GetFullPath(exportPath), ".hata.txt"),
+                        DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") + Environment.NewLine + ex);
+                }
+                catch { /* yoksay */ }
+                return 1;
+            }
+        }
+
+        Application.SetHighDpiMode(HighDpiMode.DpiUnaware);
+        Application.EnableVisualStyles();
+        Application.SetCompatibleTextRenderingDefault(false);
+
+        if (help)
+        {
+            MessageBox.Show(
+                "Kullanım:\n\n" +
+                "  AracKiralamaTasarim.exe                         → önizleme penceresi\n" +
+                "  AracKiralamaTasarim.exe --export dosya.png      → 3840×2160 PNG üretir\n" +
+                "  AracKiralamaTasarim.exe --export dosya.png --scale 2\n\n" +
+                "Veri kaynağı: canlı AracKiralama14DB (ARAC_CONNSTR ile değiştirilebilir);\n" +
+                "veritabanına ulaşılamazsa gömülü anlık görüntü kullanılır.",
+                "AracKiralama Tasarım — C# WinForms (GDI+)",
+                MessageBoxButtons.OK, MessageBoxIcon.Information);
+            return 0;
+        }
+
+        Application.Run(new TasarimForm());
+        return 0;
+    }
+}
