@@ -14,4 +14,11 @@
     <PackageReference Include="Microsoft.Data.SqlClient" Version="7.1.2" />
   </ItemGroup>
 
+  <!-- Ekran Goruntuleri klasöründeki kod kopyaları (Tum_Kodlar.txt / Kodlar) derlemeye dahil edilmez -->
+  <ItemGroup>
+    <Compile Remove="Ekran Goruntuleri\**" />
+    <EmbeddedResource Remove="Ekran Goruntuleri\**" />
+    <None Remove="Ekran Goruntuleri\**" />
+  </ItemGroup>
+
 </Project>
