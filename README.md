@@ -117,6 +117,7 @@ arac-kiralama-db-tests/
 ├── SQLQuery1.sql                 # Çakışma testi betiği (SSMS)
 ├── SQL_Duzeltmeler.sql           # Veritabanı tutarlılık düzeltmeleri (idempotent geçiş betiği)
 ├── SQL_Veritabani_Semasi.sql     # Tam şema ve tüm nesneler (canlı DB'den üretildi, yeniden çalıştırılabilir)
+├── Sunum/                        # Sunuma hazır tek klasör (görsel + tüm SQL kodları + ekran görüntüleri + uygulama + dokümanlar)
 ├── docs/
 │   ├── SUNUM.md                  # Slayt akışı ve sunum notları
 │   ├── arayuz-tasarimi.png       # 3840×2160 tasarım görseli (güncel arayüz + Veritabanı Tutarlılığı paneli)
@@ -275,6 +276,23 @@ BAŞARILI! Engellenen Hata Kodu: 50002 | Mesaj: Bu araç seçilen tarih aralığ
 | `sp_KiralamaEkle` | Kiralama ekleme + çakışma kontrolü |
 | `TRY / CATCH` | Beklenen hatayı yakalayıp raporlama |
 | `THROW 50002` (yordam içinde) | Çakışma durumunda özel hata kodu |
+
+---
+
+## 📦 Sunum Paketi (`Sunum/`)
+
+Sunumda hocaya göstermek için tüm parçaları tek klasörde toplayan paket (masaüstündeki `AracKiralama-Sunum` klasörünün birebir aynısı):
+
+| Klasör / Dosya | İçerik |
+| --- | --- |
+| `01 - Görsel Tasarım.png` (+ HTML kaynağı) | 3840×2160 arayüz tasarım görseli |
+| `02 - SQL Kodları/` | `00 - TÜM SQL KODLARI.sql` (şema + düzeltmeler + test, tek dosya), `01 - Veritabanı Şeması ve Nesneler.sql`, `02 - SQL_Düzeltmeler.sql`, `03 - SQLQuery1 - Çakışma Testi.sql` |
+| `03 - Ekran Görüntüleri/` | Uygulamanın 9 sayfasının ekran görüntüsü |
+| `04 - Sunum ve Dokümanlar/` | `SUNUM.md`, `README.md` |
+| `05 - Uygulama/` | `Calistir.bat`, çalışan program (`Calisan_Program/`) ve C# kaynak kodları (`AracKiralamaUI_Kaynak/`) |
+| `OKUBENI.txt` | Hocaya gösterirken izlenecek sıra ve güncel veritabanı özeti |
+
+`00 - TÜM SQL KODLARI.sql` canlı veritabanında test edilmiştir: **0 hata**, veri değişmez, beklenen çıktı `BAŞARILI! Engellenen Hata Kodu: 50002 ...` olur.
 
 ---
 

@@ -1,0 +1,50 @@
+﻿ARAÇ KİRALAMA YÖNETİM SİSTEMİ – SUNUM KLASÖRÜ
+================================================
+
+Bu klasör, AracKiralama14DB veritabanı projesinin sunumda hocaya gösterilecek
+tüm parçalarını tek yerde toplar. Aşağıdaki sırayla açmanız yeterlidir.
+
+HOCAYA GÖSTERİRKEN SIRASI
+-------------------------
+1) "01 - Görsel Tasarım.png"
+   Çift tıklayın: güncel arayüz tasarımı (3840x2160). Araçlar sayfası
+   (13 Müsait · 2 Kirada) ve sağda "YENİ – Veritabanı Tutarlılığı" paneli.
+   HTML kaynağı: "01 - Görsel Tasarım (HTML kaynağı).html" (tarayıcıda açılır).
+
+2) "02 - SQL Kodları" klasörü
+   - 00 - TÜM SQL KODLARI.sql  -> HER ŞEY TEK DOSYADA (önerilen)
+         Bölüm 1: Veritabanı şeması ve tüm nesneler (17 tablo, 18 görünüm,
+                  22 saklı yordam, 5 tetikleyici, kısıtlar, indexler)
+         Bölüm 2: Tutarlılık düzeltmeleri (SQL_Duzeltmeler.sql)
+         Bölüm 3: Çakışma testi (SQLQuery1.sql) – beklenen: Hata 50002
+         SSMS'te açıp F5 ile çalıştırılabilir; veri silmez, güvenle tekrar
+         çalıştırılabilir. Beklenen mesaj:
+         BAŞARILI! Engellenen Hata Kodu: 50002 | Mesaj: Bu araç seçilen tarih
+         aralığında zaten kirada veya rezerve.
+   - 01 - Veritabanı Şeması ve Nesneler.sql -> sadece şema ve nesneler
+   - 02 - SQL_Düzeltmeler.sql               -> sadece düzeltme betiği
+   - 03 - SQLQuery1 - Çakışma Testi.sql     -> sadece çakışma testi
+
+3) "03 - Ekran Görüntüleri" klasörü
+   Uygulamanın 9 sayfasının gerçek veritabanıyla alınmış görüntüleri.
+
+4) "05 - Uygulama" klasörü
+   - Calistir.bat -> çift tıklayınca masaüstü uygulaması açılır.
+     (SQL Server'da AracKiralama14DB ve .NET 10 gerekir.)
+   - Calisan_Program -> hazır çalışan program (AracKiralamaUI.exe).
+   - AracKiralamaUI_Kaynak -> C# WinForms kaynak kodları.
+
+5) "04 - Sunum ve Dokümanlar" klasörü
+   - SUNUM.md  : slayt akışı, konuşmacı notları, olası sorular
+   - README.md : proje dokümantasyonu
+
+GÜNCEL VERİTABANI ÖZETİ (22.12.2026)
+------------------------------------
+15 araç (13 Müsait, 2 Kirada: 15 AB 123 ve 06AUD604), 7 müşteri
+81 kiralama: 77 Tamamlandı (75.980,00 ₺) · 2 Aktif (20.400,00 ₺) · 2 İptal
+1 rezervasyon (Kiralamaya Dönüştü) · 1 ödeme (3.000,00 ₺, KrediKarti)
+31 bakım kaydı (tümü tamamlandı) · 3 kiralama logu
+KPI: Toplam Araç 15 · Müsait 13 · Aktif Kiralama 2 · Bekleyen Rezervasyon 0
+     Toplam Ciro 96.380,00 ₺
+
+GitHub: https://github.com/mehmetakcayy1515-debug/arac-kiralama-db-tests
