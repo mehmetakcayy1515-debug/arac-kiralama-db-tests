@@ -7,11 +7,12 @@
 ![Tutarlılık](https://img.shields.io/badge/Veritaban%C4%B1-Tutarl%C4%B1%20Veri-0EA5E9)
 ![Durum](https://img.shields.io/badge/Durum-Haz%C4%B1r-success)
 
-`AracKiralama14DB` veritabanı üzerinde çalışan üç parçalı bir proje:
+`AracKiralama14DB` veritabanı üzerinde çalışan dört parçalı bir proje:
 
 1. **`AracKiralamaUI`** – Veritabanını görsel bir masaüstü programına dönüştüren C# WinForms uygulaması (Türkçe arayüz, sunuma hazır).
 2. **`SQLQuery1.sql`** – Aynı aracın aynı tarih aralığında iki kez kiraya verilmesini engelleyen `dbo.sp_KiralamaEkle` saklı yordamının doğru çalıştığını kanıtlayan T-SQL test betiği. Uygulamadaki **Çakışma Testi** sayfası bu betiğin görsel halidir.
 3. **`SQL_Duzeltmeler.sql`** – Veritabanındaki durum literali tutarsızlıklarını, çakışma mantığı hatalarını, sabit değerli raporu ve tutarsız veriyi tek betikle düzelten (idempotent) geçiş betiği.
+4. **`SQL_Veritabani_Semasi.sql`** – Canlı `AracKiralama14DB` veritabanından üretilen tam şema ve nesneler betiği: 17 tablo, kısıtlar, 8 index, 18 görünüm, 22 saklı yordam ve 5 tetikleyici. Yeniden çalıştırılabilir; mevcut tabloları/verileri silmez, yordam/görünüm/tetikleyicileri `CREATE OR ALTER` ile günceller.
 
 > **Kısa özet:** Test, mevcut bir `Aktif` kiralamayla birebir çakışan yeni bir kiralama oluşturmaya çalışır. Sistem bunu **Hata 50002** ile reddederse çakışma kontrolü doğru çalışıyor demektir. Veritabanı tutarlılık düzeltmeleri uygulandıktan sonra Adım 1 artık **boş sonuç** döner; çakışan aktif kayıt yoktur.
 
@@ -115,6 +116,7 @@ arac-kiralama-db-tests/
 ├── README.md                     # Bu dosya
 ├── SQLQuery1.sql                 # Çakışma testi betiği (SSMS)
 ├── SQL_Duzeltmeler.sql           # Veritabanı tutarlılık düzeltmeleri (idempotent geçiş betiği)
+├── SQL_Veritabani_Semasi.sql     # Tam şema ve tüm nesneler (canlı DB'den üretildi, yeniden çalıştırılabilir)
 ├── docs/
 │   ├── SUNUM.md                  # Slayt akışı ve sunum notları
 │   ├── arayuz-tasarimi.png       # 3840×2160 tasarım görseli (güncel arayüz + Veritabanı Tutarlılığı paneli)
