@@ -13,7 +13,7 @@
 2. **`SQLQuery1.sql`** – Aynı aracın aynı tarih aralığında iki kez kiraya verilmesini engelleyen `dbo.sp_KiralamaEkle` saklı yordamının doğru çalıştığını kanıtlayan T-SQL test betiği. Uygulamadaki **Çakışma Testi** sayfası bu betiğin görsel halidir.
 3. **`SQL_Duzeltmeler.sql`** – Veritabanındaki durum literali tutarsızlıklarını, çakışma mantığı hatalarını, sabit değerli raporu ve tutarsız veriyi tek betikle düzelten (idempotent) geçiş betiği.
 4. **`SQL_Veritabani_Semasi.sql`** – Canlı `AracKiralama14DB` veritabanından üretilen tam şema ve nesneler betiği: 17 tablo, kısıtlar, 8 index, 18 görünüm, 22 saklı yordam ve 5 tetikleyici. Yeniden çalıştırılabilir; mevcut tabloları/verileri silmez, yordam/görünüm/tetikleyicileri `CREATE OR ALTER` ile günceller.
-5. **`AracKiralamaTasarim`** – Kapak/sunum görselini **tamamen C# WinForms ve GDI+ ile çizen** masaüstü aracı (HTML/CSS yok). Canlı `AracKiralama14DB` verisini okur, önizleme penceresi açar ve 3840×2160 PNG üretir.
+5. **`AracKiralamaTasarim`** – Kapak/sunum görselini **tamamen C# WinForms ve GDI+ ile çizen** masaüstü aracı (HTML/CSS yok). Normal çalıştırıldığında canlı, etkileşimli `AracKiralamaUI` uygulamasını açar; `--tasarim` ile poster önizlemesi, `--export` ile 3840×2160 PNG üretir.
 
 > **Kısa özet:** Test, mevcut bir `Aktif` kiralamayla birebir çakışan yeni bir kiralama oluşturmaya çalışır. Sistem bunu **Hata 50002** ile reddederse çakışma kontrolü doğru çalışıyor demektir. Veritabanı tutarlılık düzeltmeleri uygulandıktan sonra Adım 1 artık **boş sonuç** döner; çakışan aktif kayıt yoktur.
 
@@ -146,11 +146,11 @@ arac-kiralama-db-tests/
 └── AracKiralamaTasarim/          # C# WinForms (GDI+) görsel tasarım üreticisi
     ├── AracKiralamaTasarim.sln
     ├── AracKiralamaTasarim.csproj
-    ├── Program.cs                # Önizleme penceresi / --export ile PNG üretimi
+    ├── Program.cs                # Varsayılan: canlı uygulama · --tasarim: poster önizleme · --export: PNG
     ├── PosterData.cs             # Canlı DB sorguları + gömülü yedek anlık görüntü
     ├── PosterRenderer.cs         # 1920×1080 tuvalin GDI+ ile çizimi
     ├── Draw.cs                   # Yuvarlatılmış şekil, gradyan, gölge, ikon yardımcıları
-    └── TasarimForm.cs            # Önizleme, "PNG Kaydet", "Veritabanından Yenile"
+    └── TasarimForm.cs            # Önizleme, "PNG Kaydet", "Canlı Uygulamayı Aç", "Yenile"
 ```
 
 ---
@@ -162,17 +162,19 @@ arac-kiralama-db-tests/
 - **`PosterRenderer.cs`** – 1920×1080 mantıksal tuvali çizer: koyu gradyan arka plan, 64 px ızgara, başlık ve rozet, gerçek verilerle **Araçlar** sayfasının pencere görünümü (kenar çubuğu, araç çubuğu, segment hapları, 15 satırlık filo tablosu, durum çubuğu), sağda **YENİ — Veritabanı Tutarlılığı** paneli ve alt bilgi şeridi. 2× ölçekle 3840×2160 PNG üretir.
 - **`Draw.cs`** – Yuvarlatılmış dikdörtgen, doğrusal/radyal gradyan, yumuşak gölge, harf aralıklı metin, zengin metin sarma ve araç/panolar/takvim/kalkan gibi **vektör ikonlar** (emoji yerine çizgi ikonlar).
 - **`PosterData.cs`** – Verileri canlı `AracKiralama14DB` veritabanından okur (`Araclar` + `AracModelleri` + `AracMarkalari`, `Kiralamalar`, `Rezervasyonlar`, `sp_KpiOzetGetir`). Veritabanına ulaşılamazsa aynı verinin gömülü anlık görüntüsünü kullanır. Bağlantı dizesi `ARAC_CONNSTR` ile değiştirilebilir.
-- **`TasarimForm.cs`** – Açılan pencerede 1920×1080 önizleme gösterir; **PNG Kaydet** (Ctrl+S) 3840×2160 kaydeder, **Veritabanından Yenile** verileri yeniden okur.
+- **`TasarimForm.cs`** – Poster modundaki pencerede 1920×1080 önizleme gösterir; **PNG Kaydet** (Ctrl+S) 3840×2160 kaydeder, **Veritabanından Yenile** verileri yeniden okur, **Canlı Uygulamayı Aç** gerçek etkileşimli uygulamayı başlatır.
+- **Varsayılan çalışma modu** – Proje Visual Studio'da **F5** ile çalıştırıldığında resim değil, `AracKiralamaUI` projesindeki gerçek ve etkileşimli uygulama açılır: 9 sayfa, tüm düğmeler, filtreler, formlar ve canlı veritabanı işlemleri aktiftir. Poster önizlemesi `--tasarim` anahtarıyla açılır.
 
 ### Çalıştırma
 
 ```powershell
 cd AracKiralamaTasarim
-dotnet run                                   # önizleme penceresi (PNG Kaydet / Yenile)
+dotnet run                                   # canlı, etkileşimli uygulama (tüm sayfalar aktif)
+dotnet run -- --tasarim                      # poster önizleme penceresi (PNG Kaydet / Yenile)
 dotnet run -- --export ..\docs\arayuz-tasarimi.png --scale 2   # doğrudan 3840×2160 PNG
 ```
 
-Sunum klasöründeki `05 - Uygulama\GorselTasarim\TasarimiUret.bat` aynı programı çalıştırarak kök dizindeki `01 - Görsel Tasarım.png` dosyasını günceller; `TasarimOnizle.bat` önizleme penceresini açar.
+Sunum klasöründeki `05 - Uygulama\GorselTasarim\TasarimiUret.bat` aynı programı `--export` ile çalıştırarak kök dizindeki `01 - Görsel Tasarım.png` dosyasını günceller; `TasarimOnizle.bat` `--tasarim` ile poster önizleme penceresini açar. Etkileşimli uygulamayı açmak için `05 - Uygulama\Calistir.bat` kullanılır.
 
 ---
 

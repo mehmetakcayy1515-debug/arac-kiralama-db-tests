@@ -5,7 +5,8 @@ namespace AracKiralamaTasarim;
 
 /// <summary>
 /// Giriş noktası.
-///   AracKiralamaTasarim.exe                          → önizleme penceresini açar
+///   AracKiralamaTasarim.exe                          → canlı, etkileşimli uygulamayı açar (AracKiralamaUI)
+///   AracKiralamaTasarim.exe --tasarim                → poster önizleme penceresini açar
 ///   AracKiralamaTasarim.exe --export dosya.png       → PNG üretir (varsayılan 3840×2160)
 ///   AracKiralamaTasarim.exe --export dosya.png --scale 2
 /// </summary>
@@ -17,6 +18,7 @@ internal static class Program
         string exportPath = null;
         float scale = 2f;
         bool help = false;
+        bool posterPreview = false;
 
         for (int i = 0; i < args.Length; i++)
         {
@@ -29,6 +31,12 @@ internal static class Program
             {
                 if (float.TryParse(args[++i], NumberStyles.Float, CultureInfo.InvariantCulture, out float s))
                     scale = Math.Clamp(s, 0.5f, 4f);
+            }
+            else if (a.Equals("--tasarim", StringComparison.OrdinalIgnoreCase) ||
+                     a.Equals("--poster", StringComparison.OrdinalIgnoreCase) ||
+                     a.Equals("--onizleme", StringComparison.OrdinalIgnoreCase))
+            {
+                posterPreview = true;
             }
             else if (a is "--help" or "-h" or "/?")
             {
@@ -72,17 +80,26 @@ internal static class Program
         {
             MessageBox.Show(
                 "Kullanım:\n\n" +
-                "  AracKiralamaTasarim.exe                         → önizleme penceresi\n" +
+                "  AracKiralamaTasarim.exe                         → canlı uygulamayı aç (tüm sayfalar aktif)\n" +
+                "  AracKiralamaTasarim.exe --tasarim               → poster önizleme penceresi\n" +
                 "  AracKiralamaTasarim.exe --export dosya.png      → 3840×2160 PNG üretir\n" +
                 "  AracKiralamaTasarim.exe --export dosya.png --scale 2\n\n" +
                 "Veri kaynağı: canlı AracKiralama14DB (ARAC_CONNSTR ile değiştirilebilir);\n" +
-                "veritabanına ulaşılamazsa gömülü anlık görüntü kullanılır.",
-                "AracKiralama Tasarım — C# WinForms (GDI+)",
+                "poster veritabanına ulaşamazsa gömülü anlık görüntüyü kullanır.",
+                "AracKiralama — C# WinForms (GDI+)",
                 MessageBoxButtons.OK, MessageBoxIcon.Information);
             return 0;
         }
 
-        Application.Run(new TasarimForm());
+        if (posterPreview)
+        {
+            Application.Run(new TasarimForm());
+        }
+        else
+        {
+            // Varsayılan: resim değil, gerçek ve etkileşimli uygulama (9 sayfa, canlı veritabanı)
+            Application.Run(new AracKiralamaUI.MainForm());
+        }
         return 0;
     }
 }

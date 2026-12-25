@@ -14,6 +14,15 @@
     <PackageReference Include="Microsoft.Data.SqlClient" Version="7.1.2" />
   </ItemGroup>
 
+  <!-- Canlı, etkileşimli uygulama (AracKiralamaUI) bu projeden açılır.
+       Depo düzeni: ..\AracKiralamaUI  ·  Sunum klasörü düzeni: ..\..\AracKiralamaUI_Kaynak -->
+  <ItemGroup>
+    <ProjectReference Include="..\AracKiralamaUI\AracKiralamaUI.csproj"
+                      Condition="Exists('..\AracKiralamaUI\AracKiralamaUI.csproj')" />
+    <ProjectReference Include="..\..\AracKiralamaUI_Kaynak\AracKiralamaUI.csproj"
+                      Condition="!Exists('..\AracKiralamaUI\AracKiralamaUI.csproj') And Exists('..\..\AracKiralamaUI_Kaynak\AracKiralamaUI.csproj')" />
+  </ItemGroup>
+
   <!-- Ekran Goruntuleri klasöründeki kod kopyaları (Tum_Kodlar.txt / Kodlar) derlemeye dahil edilmez -->
   <ItemGroup>
     <Compile Remove="Ekran Goruntuleri\**" />

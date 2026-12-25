@@ -9,6 +9,7 @@
     ".NETCoreApp,Version=v10.0/win-x64": {
       "AracKiralamaTasarim/1.0.0": {
         "dependencies": {
+          "AracKiralamaUI": "1.0.0",
           "Microsoft.Data.SqlClient": "7.1.2"
         },
         "runtime": {
@@ -266,6 +267,17 @@
             "fileVersion": "9.0.2126.50404"
           }
         }
+      },
+      "AracKiralamaUI/1.0.0": {
+        "dependencies": {
+          "Microsoft.Data.SqlClient": "7.1.2"
+        },
+        "runtime": {
+          "AracKiralamaUI.dll": {
+            "assemblyVersion": "1.0.0.0",
+            "fileVersion": "1.0.0.0"
+          }
+        }
       }
     }
   },
@@ -414,6 +426,11 @@
       "sha512": "sha512-tvq1DkIPvMiZeuS0LX31wuqdQc34oB1xnT9teTAV7puRGbljJpu1kSUe+GK/QkNOmrtQo+h0hZms4hh5jerhbQ==",
       "path": "system.threading.ratelimiting/9.0.21",
       "hashPath": "system.threading.ratelimiting.9.0.21.nupkg.sha512"
+    },
+    "AracKiralamaUI/1.0.0": {
+      "type": "project",
+      "serviceable": false,
+      "sha512": ""
     }
   }
 }

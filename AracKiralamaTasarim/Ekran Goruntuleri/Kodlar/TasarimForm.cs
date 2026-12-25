@@ -1,3 +1,4 @@
+using System.ComponentModel;
 using System.Drawing.Imaging;
 
 namespace AracKiralamaTasarim;
@@ -7,12 +8,14 @@ namespace AracKiralamaTasarim;
 /// çözünürlükte kaydeder; "Veritabanından Yenile" canlı AracKiralama14DB verisini
 /// yeniden okur.
 /// </summary>
+[DesignerCategory("Code")]
 internal sealed class TasarimForm : Form
 {
     private readonly PictureBox _preview = new();
     private readonly Label _status = new();
     private readonly Label _title = new();
     private readonly Button _btnSave = new();
+    private readonly Button _btnLive = new();
     private readonly Button _btnReload = new();
     private PosterData _data;
 
@@ -55,6 +58,16 @@ internal sealed class TasarimForm : Form
         StyleButton(_btnSave, Color.FromArgb(59, 130, 246), 192);
         _btnSave.Click += (_, _) => SavePng();
 
+        _btnLive.Text = "Canlı Uygulamayı Aç";
+        StyleButton(_btnLive, Color.FromArgb(16, 185, 129), 170);
+        _btnLive.Click += (_, _) =>
+        {
+            var live = new AracKiralamaUI.MainForm();
+            live.FormClosed += (_, _) => Close();
+            live.Show();
+            Hide();
+        };
+
         _btnReload.Text = "Veritabanından Yenile";
         StyleButton(_btnReload, Color.FromArgb(30, 41, 59), 170);
         _btnReload.Click += (_, _) => ReloadData();
@@ -70,6 +83,7 @@ internal sealed class TasarimForm : Form
             Padding = new Padding(0, 12, 12, 0)
         };
         buttons.Controls.Add(_btnSave);
+        buttons.Controls.Add(_btnLive);
         buttons.Controls.Add(_btnReload);
 
         top.Controls.Add(_title);

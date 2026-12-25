@@ -36,9 +36,10 @@ HOCAYA GÖSTERİRKEN SIRASI
    - Calisan_Program -> hazır çalışan program (AracKiralamaUI.exe).
    - AracKiralamaUI_Kaynak -> C# WinForms kaynak kodları.
    - GorselTasarim -> C# WinForms (GDI+) görsel tasarım üreticisi:
-       TasarimOnizle.bat -> önizleme penceresi (PNG Kaydet / Yenile)
+       TasarimOnizle.bat -> poster önizleme penceresi (PNG Kaydet / Canlı Uygulamayı Aç / Yenile)
        TasarimiUret.bat  -> "01 - Görsel Tasarım.png" dosyasını yeniden üretir
-       GorselTasarim_Kaynak -> AracKiralamaTasarim kaynak kodları (Visual Studio)
+       GorselTasarim_Kaynak -> AracKiralamaTasarim kaynak kodları (Visual Studio;
+           F5 / dotnet run ile canlı, etkileşimli uygulama açılır; poster için --tasarim)
 
 5) "04 - Sunum ve Dokümanlar" klasörü
    - SUNUM.md  : slayt akışı, konuşmacı notları, olası sorular

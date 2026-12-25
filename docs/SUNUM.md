@@ -77,7 +77,7 @@ Bu dosya, `AracKiralamaUI` masaüstü uygulamasını, `SQLQuery1.sql` çakışma
 - **WinForms · `net10.0-windows`:** Tüm arayüz kod ile kurulur; `Microsoft.Data.SqlClient` 7.1.2; sabit piksel yerleşimi için `DpiUnaware` + Windows ölçeklemesi.
 - **Hata yönetimi:** SQL 547 → *Kısıt İhlali (Veritabanı Kuralı)*, 2627/2601 → *Tekrarlanan Kayıt*, `THROW 500xx` → yordamın mesajı.
 - **Güvenlik:** Parametreli komutlar; çakışma testi `BeginTransaction` + `finally { Rollback }`; başarı ölçütü `SqlException.Number == 50002`.
-- **Görsel üretici (`AracKiralamaTasarim`):** Kapak görselini çizen ayrı bir C# WinForms (GDI+) projesi; `PosterRenderer.cs` 1920×1080 tuvali çizer, `Draw.cs` şekil/gradyan/gölge/vektör ikon yardımcılarını sağlar, `PosterData.cs` verileri canlı DB'den okur. `TasarimForm.cs` önizleme + **PNG Kaydet** sunar; `--export` ile 3840×2160 PNG üretir. HTML/CSS kullanılmaz.
+- **Görsel üretici (`AracKiralamaTasarim`):** Kapak görselini çizen ayrı bir C# WinForms (GDI+) projesi; `PosterRenderer.cs` 1920×1080 tuvali çizer, `Draw.cs` şekil/gradyan/gölge/vektör ikon yardımcılarını sağlar, `PosterData.cs` verileri canlı DB'den okur. Proje normal çalıştırıldığında (`F5` / `dotnet run`) poster değil, `AracKiralamaUI` projesindeki gerçek ve etkileşimli uygulama (9 sayfa, tüm düğmeler aktif) açılır; `--tasarim` poster önizlemesini (`TasarimForm.cs` — **PNG Kaydet** / **Canlı Uygulamayı Aç** / **Yenile**) açar, `--export` ile 3840×2160 PNG üretir. HTML/CSS kullanılmaz.
 - **Test:** `SQLQuery1.sql`'de `TRY / CATCH` + `ERROR_NUMBER()` + `PRINT`; uygulamada aynı adımların görsel konsolu. Düzeltmeler ayrıca rollback'li otomatik testlerle doğrulandı.
 
 ### Slayt 10 – Veritabanı Tutarlılığı: Yapılan Düzeltmeler
